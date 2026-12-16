@@ -144,4 +144,63 @@
       document.getElementById('progress-fill').style.width = `${percent}%`;
 
       if (index < total) {
-        document.getElementById('
+        document.getElementById('progress-text').textContent = `${percent}%  (${index + 1} de ${total})`;
+      } else {
+        document.getElementById('progress-text').textContent = `100%  (${total} de ${total})`;
+      }
+    }
+
+    function showWord() {
+      const wordEl = document.getElementById('word');
+      resetWordSize();
+      updateProgress();
+      if (index < words.length) {
+        wordEl.textContent = words[index];
+      } else {
+        wordEl.textContent = "¡Terminado!";
+      }
+    }
+
+    function nextWord() {
+      if (index < words.length) {
+        index++;
+        showWord();
+      }
+    }
+
+    function prevWord() {
+      if (index > 0) {
+        index--;
+        showWord();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('reader').style.display !== 'flex') return;
+
+      if (e.code === 'Space' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        nextWord();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        prevWord();
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (index < words.length && currentFontSizeVw < MAX_FONT_SIZE_VW) {
+          currentFontSizeVw = Math.min(MAX_FONT_SIZE_VW, currentFontSizeVw + ZOOM_STEP_VW);
+          applyWordSize();
+        }
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        if (index < words.length && currentFontSizeVw > MIN_FONT_SIZE_VW) {
+          currentFontSizeVw = Math.max(MIN_FONT_SIZE_VW, currentFontSizeVw - ZOOM_STEP_VW);
+          applyWordSize();
+        }
+      } else if (e.code === 'Escape') {
+        document.getElementById('reader').style.display = 'none';
+        document.getElementById('setup').style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>
