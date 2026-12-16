@@ -152,10 +152,10 @@
     }
     #info {
       color: #c2c2ce;
-      font-size: 16px;
+      font-size: 15px;
       margin-bottom: 14px;
       text-align: center;
-      width: 140%;
+      width: 165%;
     }
     #progress-track {
       width: 100%;
@@ -183,15 +183,41 @@
       font-size: 11vw;
       font-weight: bold;
       letter-spacing: 2px;
-      margin: 24px 0 36px 0;
+      margin: 24px 0 18px 0;
+      padding: 12px 28px;
+      border-radius: 20px;
       line-height: 1.15;
-      transition: font-size 0.12s ease;
+      transition: font-size 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      border: 2px solid transparent;
+    }
+    #word.pause-cue {
+      background-color: rgba(255, 213, 79, 0.11);
+      border-color: rgba(255, 213, 79, 0.55);
+      color: #fff3c4;
+    }
+    #word.syllable-mode {
+      letter-spacing: 4px;
+      color: #90caf9;
+      background-color: rgba(144, 202, 249, 0.1);
+      border-color: rgba(144, 202, 249, 0.45);
     }
     #word.finished-title {
       font-size: 7.5vw;
       color: #81c784;
       text-shadow: 0 4px 20px rgba(129, 199, 132, 0.35);
       margin: 8px 0 24px 0;
+      background-color: transparent;
+      border-color: transparent;
+    }
+    #cue-badge {
+      min-height: 30px;
+      margin-bottom: 24px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffd54f;
+    }
+    #cue-badge.syllable-tag {
+      color: #90caf9;
     }
   </style>
 </head>
@@ -251,10 +277,11 @@
     </div>
 
     <div id="word"></div>
+    <div id="cue-badge"></div>
     <div id="celebration-sub"></div>
 
     <div id="bottom-hud">
-      <div id="info">Espacio / Flecha derecha: siguiente palabra | Flecha izquierda: retroceder | Flecha arriba: agrandar | Flecha abajo: achicar | Esc: cambiar texto</div>
+      <div id="info">Espacio / Flecha derecha: siguiente | Flecha izquierda: retroceder | Enter: sílabas | Flecha arriba/abajo: tamaño | Esc: cambiar texto</div>
       <div id="progress-track">
         <div id="progress-fill"></div>
       </div>
@@ -272,6 +299,7 @@
     let words = [];
     let index = 0;
     let currentFontSizeVw = BASE_FONT_SIZE_VW;
+    let syllableModeActive = false;
 
     const setupEl = document.getElementById('setup');
     const readerEl = document.getElementById('reader');
@@ -280,6 +308,7 @@
     const resetCountBtn = document.getElementById('resetCountBtn');
     const lastCountValueEl = document.getElementById('last-count-value');
     const wordEl = document.getElementById('word');
+    const cueBadgeEl = document.getElementById('cue-badge');
     const progressFillEl = document.getElementById('progress-fill');
     const progressTextEl = document.getElementById('progress-text');
     const catEl = document.getElementById('celebration-cat');
@@ -389,6 +418,144 @@
       canvas.style.display = 'none';
     }
 
+    // --- Puntuación y silabeo en español ---
+    function hasPausePunctuation(rawWord) {
+      return /[.,;:!?…]+["'»”)]*$/.test(rawWord);
+    }
+
+    function isVowel(ch) {
+      return /[aeiouáéíóúü]/i.test(ch);
+    }
+
+    function isStrongVowel(ch) {
+      return /[aeoáéó]/i.test(ch);
+    }
+
+    function isDiphthongPair(a, b) {
+      if (!a || !b) return false;
+      const pair = (a + b).toLowerCase();
+      // 'qu' o 'gu' antes de e/i se tratan como dígrafo consonántico
+      if ((pair === 'qu' || pair === 'gu') ) return false;
+      const aStrong = isStrongVowel(a);
+      const bStrong = isStrongVowel(b);
+      if (!aStrong && !bStrong) return true; // ui, iu
+      if (aStrong !== bStrong) {
+        // Vocal cerrada tónica con tilde (í, ú) rompe diptongo
+        if (/[íú]/i.test(a) || /[íú]/i.test(b)) return false;
+        return true;
+      }
+      return false; // dos vocales abiertas (ae, ao, ea, eo, oa, oe) forman hiato
+    }
+
+    function syllabifySpanishWord(coreWord) {
+      if (!coreWord || coreWord.length <= 2) return coreWord;
+      if (/^[^a-zA-ZáéíóúüÁÉÍÓÚÜñÑ]+$/.test(coreWord)) return coreWord;
+
+      const chars = Array.from(coreWord);
+      const n = chars.length;
+      const breaksAfter = new Array(n).fill(false);
+
+      // Identificar núcleos vocálicos (incluyendo diptongos)
+      const nuclei = [];
+      let i = 0;
+      while (i < n) {
+        if (isVowel(chars[i])) {
+          const start = i;
+          let end = i;
+          if (i + 1 < n && isVowel(chars[i + 1]) && isDiphthongPair(chars[i], chars[i + 1])) {
+            end = i + 1;
+            i++;
+          }
+          nuclei.push({ start, end });
+        }
+        i++;
+      }
+
+      if (nuclei.length <= 1) return coreWord;
+
+      // Separar entre núcleos consecutivos según grupos consonánticos
+      for (let k = 0; k < nuclei.length - 1; k++) {
+        const leftEnd = nuclei[k].end;
+        const rightStart = nuclei[k + 1].start;
+        const consStart = leftEnd + 1;
+        const consEnd = rightStart - 1;
+        const consCount = consEnd - consStart + 1;
+
+        if (consCount <= 0) {
+          // Hiato directo entre vocales (ej: po-e-ta, ca-er)
+          breaksAfter[leftEnd] = true;
+        } else if (consCount === 1) {
+          // Una consonante va con la siguiente sílaba (ej: ca-sa)
+          breaksAfter[leftEnd] = true;
+        } else if (consCount === 2) {
+          const c1 = chars[consStart].toLowerCase();
+          const c2 = chars[consStart + 1].toLowerCase();
+          const inseparable =
+            (c2 === 'r' && /[bcdfgptk]/i.test(c1)) ||
+            (c2 === 'l' && /[bcdfgptk]/i.test(c1));
+          if (inseparable) {
+            breaksAfter[leftEnd] = true; // ej: a-brir, ha-blar, pa-dre
+          } else {
+            breaksAfter[consStart] = true; // ej: can-tar, per-ro
+          }
+        } else {
+          // 3 o más consonantes: los últimos dos si son grupo inseparable van con la sílaba siguiente
+          const lastTwo = (chars[consEnd - 1] + chars[consEnd]).toLowerCase();
+          const inseparableEnd =
+            /^[bcdfgptk]r$/.test(lastTwo) || /^[bcdfgptk]l$/.test(lastTwo);
+          if (inseparableEnd) {
+            breaksAfter[consEnd - 2] = true; // ej: com-prar, des-cri-bir
+          } else {
+            breaksAfter[consEnd - 1] = true; // ej: ins-pec-tor, trans-por-te
+          }
+        }
+      }
+
+      let result = '';
+      for (let idx = 0; idx < n; idx++) {
+        result += chars[idx];
+        if (breaksAfter[idx] && idx < n - 1) {
+          result += '-';
+        }
+      }
+      return result;
+    }
+
+    function formatWordWithSyllables(rawWord) {
+      const match = rawWord.match(/^([¿¡"'«“(\[]*)(.*?)([.,;:!?…"'»”)\]]*)$/);
+      if (!match) return syllabifySpanishWord(rawWord);
+      const leading = match[1] || '';
+      const core = match[2] || '';
+      const trailing = match[3] || '';
+      return leading + syllabifySpanishWord(core) + trailing;
+    }
+
+    function renderCurrentWordDisplay() {
+      if (index >= words.length) return;
+      const rawWord = words[index];
+      const pauseCue = hasPausePunctuation(rawWord);
+
+      wordEl.classList.toggle('pause-cue', pauseCue && !syllableModeActive);
+      wordEl.classList.toggle('syllable-mode', syllableModeActive);
+
+      if (syllableModeActive) {
+        wordEl.textContent = formatWordWithSyllables(rawWord);
+        cueBadgeEl.textContent = pauseCue
+          ? 'Separada en sílabas  •  Pausa para respirar'
+          : 'Separada en sílabas (Enter para volver)';
+        cueBadgeEl.className = 'syllable-tag';
+      } else {
+        wordEl.textContent = rawWord;
+        if (pauseCue) {
+          cueBadgeEl.textContent = 'Pausa para respirar';
+          cueBadgeEl.className = '';
+        } else {
+          cueBadgeEl.textContent = '';
+          cueBadgeEl.className = '';
+        }
+      }
+    }
+
     // --- Contador de palabras guardado ---
     function renderSavedWordCount() {
       try {
@@ -418,6 +585,7 @@
       words = text.split(/\s+/);
       saveWordCount(words.length);
       index = 0;
+      syllableModeActive = false;
       setupEl.style.display = 'none';
       readerEl.style.display = 'flex';
       if (document.activeElement) document.activeElement.blur();
@@ -447,11 +615,15 @@
 
     function showWord() {
       updateProgress();
+      syllableModeActive = false;
       if (index < words.length) {
         stopCelebration();
         resetWordSize();
-        wordEl.textContent = words[index];
+        renderCurrentWordDisplay();
       } else {
+        wordEl.classList.remove('pause-cue', 'syllable-mode');
+        cueBadgeEl.textContent = '';
+        cueBadgeEl.className = '';
         wordEl.textContent = '¡Terminado!';
         startCelebration();
       }
@@ -469,6 +641,12 @@
         index--;
         showWord();
       }
+    }
+
+    function toggleSyllables() {
+      if (index >= words.length) return;
+      syllableModeActive = !syllableModeActive;
+      renderCurrentWordDisplay();
     }
 
     startBtn.addEventListener('click', startReading);
@@ -489,6 +667,9 @@
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
         prevWord();
+      } else if (e.code === 'Enter') {
+        e.preventDefault();
+        toggleSyllables();
       } else if (e.code === 'ArrowUp') {
         e.preventDefault();
         if (index < words.length && currentFontSizeVw < MAX_FONT_SIZE_VW) {
