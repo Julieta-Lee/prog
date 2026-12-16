@@ -70,7 +70,7 @@
 
   <div id="reader">
     <div id="word"></div>
-    <div id="info">Flecha izquierda: siguiente palabra | Flecha derecha: retroceder | Flecha arriba: agrandar palabra | Esc: cambiar texto</div>
+    <div id="info">Espacio / Flecha derecha: siguiente palabra | Flecha izquierda: retroceder | Flecha arriba: agrandar palabra | Esc: cambiar texto</div>
   </div>
 
   <script>
@@ -108,21 +108,29 @@
       }
     }
 
+    function nextWord() {
+      if (index < words.length) {
+        index++;
+        showWord();
+      }
+    }
+
+    function prevWord() {
+      if (index > 0) {
+        index--;
+        showWord();
+      }
+    }
+
     document.addEventListener('keydown', (e) => {
       if (document.getElementById('reader').style.display !== 'flex') return;
 
-      if (e.code === 'ArrowLeft') {
+      if (e.code === 'Space' || e.code === 'ArrowRight') {
         e.preventDefault();
-        if (index < words.length) {
-          index++;
-          showWord();
-        }
-      } else if (e.code === 'ArrowRight') {
+        nextWord();
+      } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
-        if (index > 0) {
-          index--;
-          showWord();
-        }
+        prevWord();
       } else if (e.code === 'ArrowUp') {
         e.preventDefault();
         if (index < words.length && currentFontSizeVw < MAX_FONT_SIZE_VW) {
