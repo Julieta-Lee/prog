@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Práctica de Lectura</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #121212;
+      color: #ffffff;
+      user-select: none;
+    }
+    #setup {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 80%;
+      max-width: 600px;
+    }
+    textarea {
+      height: 200px;
+      font-size: 18px;
+      padding: 15px;
+      border-radius: 8px;
+      border: none;
+    }
+    button {
+      padding: 15px;
+      font-size: 20px;
+      cursor: pointer;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+    #reader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+    #word {
+      font-size: 11vw;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 40px 0;
+    }
+    #info {
+      color: #aaaaaa;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="setup">
+    <h2>Pegá el texto para practicar lectura:</h2>
+    <textarea id="inputText" placeholder="Escribí o pegá acá el cuento o las palabras..."></textarea>
+    <button onclick="startReading()">Empezar a leer</button>
+  </div>
+
+  <div id="reader">
+    <div id="word"></div>
+    <div id="info">Barra espaciadora: siguiente palabra | Flecha izquierda: retroceder | Esc: cambiar texto</div>
+  </div>
+
+  <script>
+    let words = [];
+    let index = 0;
+
+    function startReading() {
+      const text = document.getElementById('inputText').value.trim();
+      if (!text) return;
+      words = text.split(/\s+/);
+      index = 0;
+      document.getElementById('setup').style.display = 'none';
+      document.getElementById('reader').style.display = 'flex';
+      document.activeElement.blur();
+      showWord();
+    }
+
+    function showWord() {
+      const wordEl = document.getElementById('word');
+      if (index < words.length) {
+        wordEl.textContent = words[index];
+      } else {
+        wordEl.textContent = "¡Terminado!";
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('reader').style.display !== 'flex') return;
+      
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (index < words.length) {
+          index++;
+          showWord();
+        }
+      } else if (e.code === 'ArrowLeft') {
+        if (index > 0) {
+          index--;
+          showWord();
+        }
+      } else if (e.code === 'Escape') {
+        document.getElementById('reader').style.display = 'none';
+        document.getElementById('setup').style.display = 'flex';
+      }
+    });
+  </script>
+</body>
+</html>
