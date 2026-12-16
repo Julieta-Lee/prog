@@ -93,7 +93,7 @@
   <div id="setup">
     <h2>Pegá el texto para practicar lectura:</h2>
     <textarea id="inputText" placeholder="Escribí o pegá acá el cuento o las palabras..."></textarea>
-    <button onclick="startReading()">Empezar a leer</button>
+    <button id="startBtn" type="button">Empezar a leer</button>
   </div>
 
   <div id="reader">
@@ -118,19 +118,27 @@
     let index = 0;
     let currentFontSizeVw = BASE_FONT_SIZE_VW;
 
+    const setupEl = document.getElementById('setup');
+    const readerEl = document.getElementById('reader');
+    const inputEl = document.getElementById('inputText');
+    const startBtn = document.getElementById('startBtn');
+    const wordEl = document.getElementById('word');
+    const progressFillEl = document.getElementById('progress-fill');
+    const progressTextEl = document.getElementById('progress-text');
+
     function startReading() {
-      const text = document.getElementById('inputText').value.trim();
+      const text = inputEl.value.trim();
       if (!text) return;
       words = text.split(/\s+/);
       index = 0;
-      document.getElementById('setup').style.display = 'none';
-      document.getElementById('reader').style.display = 'flex';
-      document.activeElement.blur();
+      setupEl.style.display = 'none';
+      readerEl.style.display = 'flex';
+      if (document.activeElement) document.activeElement.blur();
       showWord();
     }
 
     function applyWordSize() {
-      document.getElementById('word').style.fontSize = `${currentFontSizeVw}vw`;
+      wordEl.style.fontSize = currentFontSizeVw + 'vw';
     }
 
     function resetWordSize() {
@@ -141,23 +149,22 @@
     function updateProgress() {
       const total = words.length;
       const percent = total > 0 ? Math.round((index / total) * 100) : 0;
-      document.getElementById('progress-fill').style.width = `${percent}%`;
+      progressFillEl.style.width = percent + '%';
 
       if (index < total) {
-        document.getElementById('progress-text').textContent = `${percent}%  (${index + 1} de ${total})`;
+        progressTextEl.textContent = percent + '%  (' + (index + 1) + ' de ' + total + ')';
       } else {
-        document.getElementById('progress-text').textContent = `100%  (${total} de ${total})`;
+        progressTextEl.textContent = '100%  (' + total + ' de ' + total + ')';
       }
     }
 
     function showWord() {
-      const wordEl = document.getElementById('word');
       resetWordSize();
       updateProgress();
       if (index < words.length) {
         wordEl.textContent = words[index];
       } else {
-        wordEl.textContent = "¡Terminado!";
+        wordEl.textContent = '¡Terminado!';
       }
     }
 
@@ -175,8 +182,10 @@
       }
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (document.getElementById('reader').style.display !== 'flex') return;
+    startBtn.addEventListener('click', startReading);
+
+    document.addEventListener('keydown', function (e) {
+      if (readerEl.style.display !== 'flex') return;
 
       if (e.code === 'Space' || e.code === 'ArrowRight') {
         e.preventDefault();
@@ -197,8 +206,8 @@
           applyWordSize();
         }
       } else if (e.code === 'Escape') {
-        document.getElementById('reader').style.display = 'none';
-        document.getElementById('setup').style.display = 'flex';
+        readerEl.style.display = 'none';
+        setupEl.style.display = 'flex';
       }
     });
   </script>
