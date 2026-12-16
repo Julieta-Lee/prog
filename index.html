@@ -70,12 +70,13 @@
 
   <div id="reader">
     <div id="word"></div>
-    <div id="info">Espacio / Flecha derecha: siguiente palabra | Flecha izquierda: retroceder | Flecha arriba: agrandar palabra | Esc: cambiar texto</div>
+    <div id="info">Espacio / Flecha derecha: siguiente palabra | Flecha izquierda: retroceder | Flecha arriba: agrandar | Flecha abajo: achicar | Esc: cambiar texto</div>
   </div>
 
   <script>
     const BASE_FONT_SIZE_VW = 11;
     const ZOOM_STEP_VW = 2.5;
+    const MIN_FONT_SIZE_VW = 4;
     const MAX_FONT_SIZE_VW = 32;
 
     let words = [];
@@ -93,9 +94,13 @@
       showWord();
     }
 
+    function applyWordSize() {
+      document.getElementById('word').style.fontSize = `${currentFontSizeVw}vw`;
+    }
+
     function resetWordSize() {
       currentFontSizeVw = BASE_FONT_SIZE_VW;
-      document.getElementById('word').style.fontSize = `${currentFontSizeVw}vw`;
+      applyWordSize();
     }
 
     function showWord() {
@@ -135,7 +140,13 @@
         e.preventDefault();
         if (index < words.length && currentFontSizeVw < MAX_FONT_SIZE_VW) {
           currentFontSizeVw = Math.min(MAX_FONT_SIZE_VW, currentFontSizeVw + ZOOM_STEP_VW);
-          document.getElementById('word').style.fontSize = `${currentFontSizeVw}vw`;
+          applyWordSize();
+        }
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        if (index < words.length && currentFontSizeVw > MIN_FONT_SIZE_VW) {
+          currentFontSizeVw = Math.max(MIN_FONT_SIZE_VW, currentFontSizeVw - ZOOM_STEP_VW);
+          applyWordSize();
         }
       } else if (e.code === 'Escape') {
         document.getElementById('reader').style.display = 'none';
