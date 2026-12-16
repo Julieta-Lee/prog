@@ -12,7 +12,7 @@
       justify-content: center;
       height: 100vh;
       margin: 0;
-      background-color: #121212;
+      background-color: #1e1e24;
       color: #ffffff;
       user-select: none;
     }
@@ -51,6 +51,8 @@
       font-weight: bold;
       letter-spacing: 2px;
       margin: 40px 0;
+      line-height: 1.15;
+      transition: font-size 0.12s ease;
     }
     #info {
       color: #aaaaaa;
@@ -68,12 +70,17 @@
 
   <div id="reader">
     <div id="word"></div>
-    <div id="info">Barra espaciadora: siguiente palabra | Flecha izquierda: retroceder | Esc: cambiar texto</div>
+    <div id="info">Flecha izquierda: siguiente palabra | Flecha derecha: retroceder | Flecha arriba: agrandar palabra | Esc: cambiar texto</div>
   </div>
 
   <script>
+    const BASE_FONT_SIZE_VW = 11;
+    const ZOOM_STEP_VW = 2.5;
+    const MAX_FONT_SIZE_VW = 32;
+
     let words = [];
     let index = 0;
+    let currentFontSizeVw = BASE_FONT_SIZE_VW;
 
     function startReading() {
       const text = document.getElementById('inputText').value.trim();
@@ -86,8 +93,14 @@
       showWord();
     }
 
+    function resetWordSize() {
+      currentFontSizeVw = BASE_FONT_SIZE_VW;
+      document.getElementById('word').style.fontSize = `${currentFontSizeVw}vw`;
+    }
+
     function showWord() {
       const wordEl = document.getElementById('word');
+      resetWordSize();
       if (index < words.length) {
         wordEl.textContent = words[index];
       } else {
@@ -97,17 +110,24 @@
 
     document.addEventListener('keydown', (e) => {
       if (document.getElementById('reader').style.display !== 'flex') return;
-      
-      if (e.code === 'Space') {
+
+      if (e.code === 'ArrowLeft') {
         e.preventDefault();
         if (index < words.length) {
           index++;
           showWord();
         }
-      } else if (e.code === 'ArrowLeft') {
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
         if (index > 0) {
           index--;
           showWord();
+        }
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (index < words.length && currentFontSizeVw < MAX_FONT_SIZE_VW) {
+          currentFontSizeVw = Math.min(MAX_FONT_SIZE_VW, currentFontSizeVw + ZOOM_STEP_VW);
+          document.getElementById('word').style.fontSize = `${currentFontSizeVw}vw`;
         }
       } else if (e.code === 'Escape') {
         document.getElementById('reader').style.display = 'none';
