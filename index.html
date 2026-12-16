@@ -20,12 +20,16 @@
     #setup {
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 12px;
       width: 80%;
       max-width: 600px;
       z-index: 2;
     }
-    #last-count-box {
+    #setup h2 {
+      margin: 0 0 4px 0;
+    }
+    #last-count-box,
+    #option-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -33,16 +37,17 @@
       background-color: #363642;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 16px;
+      padding: 10px 14px;
+      font-size: 15px;
       color: #e4e4ec;
     }
     #last-count-value {
       font-weight: bold;
       color: #81c784;
     }
-    #resetCountBtn {
-      padding: 6px 10px;
+    #resetCountBtn,
+    #togglePauseBtn {
+      padding: 6px 12px;
       font-size: 13px;
       background-color: transparent;
       color: #c7c7d4;
@@ -50,27 +55,74 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    #resetCountBtn:hover {
+    #resetCountBtn:hover,
+    #togglePauseBtn:hover {
       background-color: rgba(255, 255, 255, 0.08);
       color: #ffffff;
     }
+    #togglePauseBtn.active {
+      background-color: rgba(255, 213, 79, 0.16);
+      border-color: rgba(255, 213, 79, 0.6);
+      color: #ffe082;
+      font-weight: bold;
+    }
     textarea {
-      height: 200px;
-      font-size: 18px;
-      padding: 15px;
+      height: 165px;
+      font-size: 17px;
+      padding: 14px;
       border-radius: 8px;
       border: none;
       background-color: #ffffff;
       color: #1e1e24;
+      resize: vertical;
     }
-    button {
-      padding: 15px;
-      font-size: 20px;
+    button.primary-btn {
+      padding: 14px;
+      font-size: 19px;
+      font-weight: bold;
       cursor: pointer;
       background-color: #2e7d32;
       color: white;
       border: none;
       border-radius: 8px;
+    }
+    button.primary-btn:hover {
+      background-color: #388e3c;
+    }
+    #shortcuts-box {
+      background-color: #32323d;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: #d6d6e2;
+    }
+    #shortcuts-title {
+      font-weight: bold;
+      color: #a5d6a7;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    #shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+    }
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    kbd {
+      background-color: #22222a;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: nowrap;
     }
     #reader {
       display: none;
@@ -233,8 +285,24 @@
       <button id="resetCountBtn" type="button">Reiniciar</button>
     </div>
 
+    <div id="option-box">
+      <span>Aviso de pausa en puntos y comas (etapa posterior)</span>
+      <button id="togglePauseBtn" type="button">Desactivado</button>
+    </div>
+
     <textarea id="inputText" placeholder="Escribí o pegá acá el cuento o las palabras..."></textarea>
-    <button id="startBtn" type="button">Empezar a leer</button>
+    <button id="startBtn" class="primary-btn" type="button">Empezar a leer</button>
+
+    <div id="shortcuts-box">
+      <div id="shortcuts-title">Atajos durante la lectura</div>
+      <div id="shortcuts-grid">
+        <div class="shortcut-item"><kbd>Espacio</kbd> / <kbd>→</kbd> <span>Siguiente palabra</span></div>
+        <div class="shortcut-item"><kbd>←</kbd> <span>Retroceder palabra</span></div>
+        <div class="shortcut-item"><kbd>Enter</kbd> <span>Separar en sílabas</span></div>
+        <div class="shortcut-item"><kbd>↑</kbd> / <kbd>↓</kbd> <span>Agrandar / achicar palabra</span></div>
+        <div class="shortcut-item"><kbd>Esc</kbd> <span>Volver a cambiar texto</span></div>
+      </div>
+    </div>
   </div>
 
   <div id="reader">
@@ -295,17 +363,20 @@
     const MIN_FONT_SIZE_VW = 4;
     const MAX_FONT_SIZE_VW = 32;
     const STORAGE_KEY = 'lectura_juli_ultima_cantidad_palabras';
+    const PAUSE_SETTING_KEY = 'lectura_juli_pausa_puntuacion_activa';
 
     let words = [];
     let index = 0;
     let currentFontSizeVw = BASE_FONT_SIZE_VW;
     let syllableModeActive = false;
+    let pauseCueEnabled = false;
 
     const setupEl = document.getElementById('setup');
     const readerEl = document.getElementById('reader');
     const inputEl = document.getElementById('inputText');
     const startBtn = document.getElementById('startBtn');
     const resetCountBtn = document.getElementById('resetCountBtn');
+    const togglePauseBtn = document.getElementById('togglePauseBtn');
     const lastCountValueEl = document.getElementById('last-count-value');
     const wordEl = document.getElementById('word');
     const cueBadgeEl = document.getElementById('cue-badge');
@@ -418,8 +489,32 @@
       canvas.style.display = 'none';
     }
 
+    // --- Ajuste de pausa en puntuación ---
+    function renderPauseSetting() {
+      togglePauseBtn.textContent = pauseCueEnabled ? 'Activado' : 'Desactivado';
+      togglePauseBtn.classList.toggle('active', pauseCueEnabled);
+    }
+
+    function loadPauseSetting() {
+      try {
+        pauseCueEnabled = localStorage.getItem(PAUSE_SETTING_KEY) === 'true';
+      } catch (e) {
+        pauseCueEnabled = false;
+      }
+      renderPauseSetting();
+    }
+
+    function togglePauseSetting() {
+      pauseCueEnabled = !pauseCueEnabled;
+      try {
+        localStorage.setItem(PAUSE_SETTING_KEY, String(pauseCueEnabled));
+      } catch (e) {}
+      renderPauseSetting();
+    }
+
     // --- Puntuación y silabeo en español ---
     function hasPausePunctuation(rawWord) {
+      if (!pauseCueEnabled) return false;
       return /[.,;:!?…]+["'»”)]*$/.test(rawWord);
     }
 
@@ -434,17 +529,15 @@
     function isDiphthongPair(a, b) {
       if (!a || !b) return false;
       const pair = (a + b).toLowerCase();
-      // 'qu' o 'gu' antes de e/i se tratan como dígrafo consonántico
-      if ((pair === 'qu' || pair === 'gu') ) return false;
+      if (pair === 'qu' || pair === 'gu') return false;
       const aStrong = isStrongVowel(a);
       const bStrong = isStrongVowel(b);
-      if (!aStrong && !bStrong) return true; // ui, iu
+      if (!aStrong && !bStrong) return true;
       if (aStrong !== bStrong) {
-        // Vocal cerrada tónica con tilde (í, ú) rompe diptongo
         if (/[íú]/i.test(a) || /[íú]/i.test(b)) return false;
         return true;
       }
-      return false; // dos vocales abiertas (ae, ao, ea, eo, oa, oe) forman hiato
+      return false;
     }
 
     function syllabifySpanishWord(coreWord) {
@@ -455,7 +548,6 @@
       const n = chars.length;
       const breaksAfter = new Array(n).fill(false);
 
-      // Identificar núcleos vocálicos (incluyendo diptongos)
       const nuclei = [];
       let i = 0;
       while (i < n) {
@@ -473,7 +565,6 @@
 
       if (nuclei.length <= 1) return coreWord;
 
-      // Separar entre núcleos consecutivos según grupos consonánticos
       for (let k = 0; k < nuclei.length - 1; k++) {
         const leftEnd = nuclei[k].end;
         const rightStart = nuclei[k + 1].start;
@@ -482,10 +573,8 @@
         const consCount = consEnd - consStart + 1;
 
         if (consCount <= 0) {
-          // Hiato directo entre vocales (ej: po-e-ta, ca-er)
           breaksAfter[leftEnd] = true;
         } else if (consCount === 1) {
-          // Una consonante va con la siguiente sílaba (ej: ca-sa)
           breaksAfter[leftEnd] = true;
         } else if (consCount === 2) {
           const c1 = chars[consStart].toLowerCase();
@@ -494,19 +583,18 @@
             (c2 === 'r' && /[bcdfgptk]/i.test(c1)) ||
             (c2 === 'l' && /[bcdfgptk]/i.test(c1));
           if (inseparable) {
-            breaksAfter[leftEnd] = true; // ej: a-brir, ha-blar, pa-dre
+            breaksAfter[leftEnd] = true;
           } else {
-            breaksAfter[consStart] = true; // ej: can-tar, per-ro
+            breaksAfter[consStart] = true;
           }
         } else {
-          // 3 o más consonantes: los últimos dos si son grupo inseparable van con la sílaba siguiente
           const lastTwo = (chars[consEnd - 1] + chars[consEnd]).toLowerCase();
           const inseparableEnd =
             /^[bcdfgptk]r$/.test(lastTwo) || /^[bcdfgptk]l$/.test(lastTwo);
           if (inseparableEnd) {
-            breaksAfter[consEnd - 2] = true; // ej: com-prar, des-cri-bir
+            breaksAfter[consEnd - 2] = true;
           } else {
-            breaksAfter[consEnd - 1] = true; // ej: ins-pec-tor, trans-por-te
+            breaksAfter[consEnd - 1] = true;
           }
         }
       }
@@ -650,6 +738,7 @@
     }
 
     startBtn.addEventListener('click', startReading);
+    togglePauseBtn.addEventListener('click', togglePauseSetting);
 
     resetCountBtn.addEventListener('click', function () {
       try {
@@ -687,9 +776,11 @@
         readerEl.style.display = 'none';
         setupEl.style.display = 'flex';
         renderSavedWordCount();
+        renderPauseSetting();
       }
     });
 
+    loadPauseSetting();
     renderSavedWordCount();
   </script>
 </body>
