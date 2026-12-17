@@ -192,6 +192,18 @@
       margin-top: -18px;
       margin-bottom: 24px;
     }
+    #adult-metrics {
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: 14px;
+      text-align: right;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: rgba(185, 185, 202, 0.52);
+      z-index: 4;
+      pointer-events: none;
+    }
     #bottom-hud {
       position: fixed;
       bottom: 24px;
@@ -355,6 +367,8 @@
       </div>
       <div id="progress-text">0%</div>
     </div>
+
+    <div id="adult-metrics"></div>
   </div>
 
   <script>
@@ -371,6 +385,12 @@
     let syllableModeActive = false;
     let pauseCueEnabled = false;
 
+    // --- Métricas de tiempo ---
+    let readingStartMs = null;
+    let currentWordStartMs = null;
+    let wordDurationsMs = [];
+    let syllableUsedIndices = new Set();
+
     const setupEl = document.getElementById('setup');
     const readerEl = document.getElementById('reader');
     const inputEl = document.getElementById('inputText');
@@ -384,6 +404,7 @@
     const progressTextEl = document.getElementById('progress-text');
     const catEl = document.getElementById('celebration-cat');
     const subEl = document.getElementById('celebration-sub');
+    const adultMetricsEl = document.getElementById('adult-metrics');
     const canvas = document.getElementById('fireworksCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -451,12 +472,56 @@
       animFrameId = requestAnimationFrame(animateFireworks);
     }
 
+    function formatDuration(ms) {
+      const totalSeconds = ms / 1000;
+      if (totalSeconds < 60) {
+        return totalSeconds.toFixed(1).replace('.', ',') + ' s';
+      }
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.round(totalSeconds % 60);
+      return mins + 'm ' + secs + 's';
+    }
+
+    function renderAdultMetrics() {
+      const now = performance.now();
+      const totalMs = readingStartMs !== null ? Math.max(0, now - readingStartMs) : 0;
+
+      const avgMs = wordDurationsMs.length > 0
+        ? wordDurationsMs.reduce((acc, v) => acc + v, 0) / wordDurationsMs.length
+        : 0;
+
+      let maxMs = 0;
+      let slowestWord = '';
+      wordDurationsMs.forEach((entry) => {
+        if (entry.duration > maxMs) {
+          maxMs = entry.duration;
+          slowestWord = entry.word;
+        }
+      });
+
+      const minutes = totalMs / 60000;
+      const ppm = minutes > 0.02 ? Math.round(words.length / minutes) : 0;
+      const cleanSlowest = slowestWord ? slowestWord.replace(/[.,;:!?…"'»”)\]]+$/g, '') : '';
+      const slowestText = slowestWord
+        ? formatDuration(maxMs) + ' ("' + cleanSlowest + '")'
+        : '—';
+
+      adultMetricsEl.innerHTML =
+        'Tiempo total: ' + formatDuration(totalMs) + '<br>' +
+        'Promedio / palabra: ' + (wordDurationsMs.length > 0 ? formatDuration(avgMs) : '—') + '<br>' +
+        'Mayor demora: ' + slowestText + '<br>' +
+        'Ritmo: ' + (ppm > 0 ? ppm + ' pal/min' : '—') + ' • Sílabas: ' + syllableUsedIndices.size;
+
+      adultMetricsEl.style.display = 'block';
+    }
+
     function startCelebration() {
       catEl.style.display = 'flex';
       subEl.style.display = 'block';
       subEl.textContent = '¡Leíste ' + words.length + (words.length === 1 ? ' palabra' : ' palabras') + '! ¡Genia total!';
       wordEl.classList.add('finished-title');
       wordEl.style.fontSize = '';
+      renderAdultMetrics();
 
       if (fireworksActive) return;
       fireworksActive = true;
@@ -473,6 +538,7 @@
     function stopCelebration() {
       catEl.style.display = 'none';
       subEl.style.display = 'none';
+      adultMetricsEl.style.display = 'none';
       wordEl.classList.remove('finished-title');
 
       fireworksActive = false;
@@ -674,6 +740,11 @@
       saveWordCount(words.length);
       index = 0;
       syllableModeActive = false;
+      wordDurationsMs = [];
+      syllableUsedIndices.clear();
+      readingStartMs = performance.now();
+      currentWordStartMs = readingStartMs;
+
       setupEl.style.display = 'none';
       readerEl.style.display = 'flex';
       if (document.activeElement) document.activeElement.blur();
@@ -717,8 +788,18 @@
       }
     }
 
+    function recordCurrentWordDuration() {
+      if (index < words.length && currentWordStartMs !== null) {
+        const now = performance.now();
+        const elapsed = Math.max(0, now - currentWordStartMs);
+        wordDurationsMs.push({ word: words[index], duration: elapsed });
+      }
+      currentWordStartMs = performance.now();
+    }
+
     function nextWord() {
       if (index < words.length) {
+        recordCurrentWordDuration();
         index++;
         showWord();
       }
@@ -727,6 +808,7 @@
     function prevWord() {
       if (index > 0) {
         index--;
+        currentWordStartMs = performance.now();
         showWord();
       }
     }
@@ -734,6 +816,9 @@
     function toggleSyllables() {
       if (index >= words.length) return;
       syllableModeActive = !syllableModeActive;
+      if (syllableModeActive) {
+        syllableUsedIndices.add(index);
+      }
       renderCurrentWordDisplay();
     }
 
@@ -773,6 +858,8 @@
         }
       } else if (e.code === 'Escape') {
         stopCelebration();
+        readingStartMs = null;
+        currentWordStartMs = null;
         readerEl.style.display = 'none';
         setupEl.style.display = 'flex';
         renderSavedWordCount();
