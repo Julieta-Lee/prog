@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head> 
+<head>
   <meta charset="UTF-8">
   <title>Práctica de Lectura</title>
   <style>
@@ -253,6 +253,14 @@
       line-height: 1.15;
       transition: font-size 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       border: 2px solid transparent;
+    }
+    #word .sentence-start {
+      color: #66bb6a;
+      text-shadow: 0 0 18px rgba(102, 187, 106, 0.25);
+    }
+    #word .period-end {
+      color: #ff5252;
+      text-shadow: 0 0 18px rgba(255, 82, 82, 0.3);
     }
     #word.pause-cue {
       background-color: rgba(255, 213, 79, 0.11);
@@ -717,10 +725,56 @@
       renderPauseSetting();
     }
 
-    // --- Puntuación y silabeo en español ---
+    // --- Puntuación, inicio de oración y silabeo en español ---
     function hasPausePunctuation(rawWord) {
       if (!pauseCueEnabled) return false;
       return /[.,;:!?…]+["'»”)]*$/.test(rawWord);
+    }
+
+    function endsSentence(rawWord) {
+      return /(?:\.{3}|[.!?…])["'»”)\]]*$/.test(rawWord);
+    }
+
+    function isSentenceStart(wordIdx) {
+      if (wordIdx === 0) return true;
+      return endsSentence(words[wordIdx - 1]);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatWordHtml(displayWord, wordIdx) {
+      const startOfSentence = isSentenceStart(wordIdx);
+      const match = displayWord.match(/^(.*?)(\.{3}|\.)(["'»”)\]]*)$/);
+
+      let body = displayWord;
+      let trailingDots = '';
+
+      if (match) {
+        body = match[1];
+        trailingDots = '<span class="period-end">' + escapeHtml(match[2]) + '</span>' + escapeHtml(match[3] || '');
+      }
+
+      if (startOfSentence) {
+        const leadingMatch = body.match(/^([¿¡"'«“(\[]*)([a-zA-ZáéíóúüÁÉÍÓÚÜñÑ])(.*)$/u);
+        if (leadingMatch) {
+          body =
+            escapeHtml(leadingMatch[1]) +
+            '<span class="sentence-start">' + escapeHtml(leadingMatch[2]) + '</span>' +
+            escapeHtml(leadingMatch[3]);
+        } else {
+          body = escapeHtml(body);
+        }
+      } else {
+        body = escapeHtml(body);
+      }
+
+      return body + trailingDots;
     }
 
     function isVowel(ch) {
@@ -832,13 +886,13 @@
       wordEl.classList.toggle('syllable-mode', syllableModeActive);
 
       if (syllableModeActive) {
-        wordEl.textContent = formatWordWithSyllables(rawWord);
+        wordEl.innerHTML = formatWordHtml(formatWordWithSyllables(rawWord), index);
         cueBadgeEl.textContent = pauseCue
           ? 'Separada en sílabas  •  Pausa para respirar'
           : 'Separada en sílabas (Enter para volver)';
         cueBadgeEl.className = 'syllable-tag';
       } else {
-        wordEl.textContent = rawWord;
+        wordEl.innerHTML = formatWordHtml(rawWord, index);
         if (pauseCue) {
           cueBadgeEl.textContent = 'Pausa para respirar';
           cueBadgeEl.className = '';
