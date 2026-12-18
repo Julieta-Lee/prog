@@ -63,7 +63,7 @@
       gap: 10px;
       align-items: center;
     }
-    button, .file-label {
+    button, .file-label, a.nav-btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -72,8 +72,10 @@
       font-size: 14px;
       cursor: pointer;
       font-weight: bold;
+      text-decoration: none;
+      display: inline-block;
     }
-    button:hover, .file-label:hover {
+    button:hover, .file-label:hover, a.nav-btn:hover {
       background: #454557;
     }
     button.primary {
@@ -261,6 +263,105 @@
     @media (max-width: 640px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
+
+    /* --- Estilos optimizados para Impresión / PDF --- */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      :root {
+        --bg: #ffffff;
+        --panel: #ffffff;
+        --panel-2: #f4f6f8;
+        --text: #1e2430;
+        --muted: #4b5563;
+        --border: #d1d5db;
+        --accent: #2e7d32;
+        --accent-soft: #e8f5e9;
+        --blue: #1565c0;
+        --gold: #d97706;
+        --red: #c62828;
+        --red-soft: #ffebee;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #1e2430 !important;
+        padding: 0 !important;
+        font-size: 12px;
+      }
+      .wrap {
+        gap: 12px;
+      }
+      .controls,
+      .dropzone,
+      #copyPracticeBtn,
+      #practiceBox {
+        display: none !important;
+      }
+      header {
+        border: 1px solid #d1d5db;
+        padding: 12px 16px;
+        margin-bottom: 4px;
+        background: #ffffff !important;
+      }
+      .kpis {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px;
+      }
+      .kpi {
+        border: 1px solid #d1d5db;
+        padding: 10px 12px;
+        break-inside: avoid;
+        background: #f9fafb !important;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+      }
+      .card {
+        border: 1px solid #d1d5db;
+        padding: 12px 14px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        background: #ffffff !important;
+      }
+      canvas.chart {
+        width: 100% !important;
+        height: 195px !important;
+        background: #f9fafb !important;
+        border: 1px solid #e5e7eb !important;
+      }
+      .calendar-card {
+        break-before: page;
+        page-break-before: always;
+      }
+      .cal-day {
+        min-height: 48px;
+        padding: 6px 4px;
+      }
+      .cal-day.none { color: #b71c1c !important; background: #ffebee !important; border-color: #ef9a9a !important; }
+      .cal-day.one { color: #1b5e20 !important; background: #e8f5e9 !important; border-color: #a5d6a7 !important; }
+      .cal-day.multi { color: #78350f !important; background: #fef3c7 !important; border-color: #f59e0b !important; }
+      .cal-msg { color: #b45309 !important; }
+      .pill {
+        background: #e3f2fd !important;
+        color: #1565c0 !important;
+      }
+      table {
+        font-size: 12px;
+      }
+      th {
+        color: #1565c0 !important;
+      }
+      tr {
+        break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
@@ -274,10 +375,12 @@
         <p class="subtitle">Ritmo, constancia diaria y palabras para practicar sin presión</p>
       </div>
       <div class="controls">
+        <a href="./index.html" class="nav-btn">← Volver al lector</a>
         <label class="file-label" for="csvInput">Subir CSV</label>
         <input id="csvInput" type="file" accept=".csv,text/csv" style="display:none">
         <button id="loadDemoBtn" type="button">Cargar ejemplo</button>
         <button id="modeToggleBtn" type="button">Modo: Adulto</button>
+        <button id="printBtn" class="primary" type="button">Imprimir / PDF</button>
       </div>
     </header>
 
@@ -335,7 +438,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card calendar-card">
       <div class="card-head">
         <h2>Constancia de los últimos 30 días</h2>
         <span id="petCalendar" class="pet-mini"></span>
@@ -381,7 +484,7 @@
     const PET_SVGS = {
       cat: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#ffb74d" stroke="#e68a00" stroke-width="3"/><polygon points="24,42 20,14 44,30" fill="#ffb74d" stroke="#e68a00" stroke-width="3"/><polygon points="76,42 80,14 56,30" fill="#ffb74d" stroke="#e68a00" stroke-width="3"/><path d="M32 54 Q38 46 44 54" fill="none" stroke="#3e2723" stroke-width="3.5" stroke-linecap="round"/><path d="M56 54 Q62 46 68 54" fill="none" stroke="#3e2723" stroke-width="3.5" stroke-linecap="round"/><polygon points="46,61 54,61 50,66" fill="#ff6f61"/></svg>`,
       fox: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#ef6c00" stroke="#9a3412" stroke-width="3"/><polygon points="22,42 18,12 45,30" fill="#ef6c00" stroke="#9a3412" stroke-width="3"/><polygon points="78,42 82,12 55,30" fill="#ef6c00" stroke="#9a3412" stroke-width="3"/><path d="M22 60 Q50 86 78 60 Q70 86 50 88 Q30 86 22 60 Z" fill="#fff8f0"/><circle cx="38" cy="53" r="3.5" fill="#3e2723"/><circle cx="62" cy="53" r="3.5" fill="#3e2723"/><circle cx="50" cy="70" r="4" fill="#3e2723"/></svg>`,
-      owl: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="32" ry="36" fill="#9575cd" stroke="#4527a0" stroke-width="3"/><circle cx="37" cy="46" r="11" fill="#fff" stroke="#4527a0" stroke-width="2.5"/><circle cx="63" cy="46" r="11" fill="#fff" stroke="#452723" stroke-width="2.5"/><circle cx="37" cy="46" r="4.5" fill="#311b92"/><circle cx="63" cy="46" r="4.5" fill="#311b92"/><polygon points="45,54 55,54 50,63" fill="#ffb300"/></svg>`,
+      owl: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="32" ry="36" fill="#9575cd" stroke="#4527a0" stroke-width="3"/><circle cx="37" cy="46" r="11" fill="#fff" stroke="#4527a0" stroke-width="2.5"/><circle cx="63" cy="46" r="11" fill="#fff" stroke="#3e2723" stroke-width="2.5"/><circle cx="37" cy="46" r="4.5" fill="#311b92"/><circle cx="63" cy="46" r="4.5" fill="#311b92"/><polygon points="45,54 55,54 50,63" fill="#ffb300"/></svg>`,
       panda: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#f9fafb" stroke="#1f2937" stroke-width="3"/><circle cx="26" cy="28" r="11" fill="#374151"/><circle cx="74" cy="28" r="11" fill="#374151"/><ellipse cx="38" cy="53" rx="8" ry="10" fill="#374151"/><ellipse cx="62" cy="53" rx="8" ry="10" fill="#374151"/><circle cx="50" cy="65" r="4.5" fill="#1f2937"/></svg>`
     };
 
@@ -464,14 +567,18 @@
       renderTopSlow();
     }
 
-    function drawLineChart(canvasId, values, labels, strokeColor, refColor, showTrend = false) {
+    function drawLineChart(canvasId, values, labels, strokeColor, refColor, showTrend = false, printMode = false) {
       const c = document.getElementById(canvasId);
       const ctx = c.getContext('2d');
       const w = c.width, h = c.height;
       ctx.clearRect(0, 0, w, h);
 
+      const gridColor = printMode ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.08)';
+      const axisTextColor = printMode ? '#374151' : '#9aa0b8';
+      const labelTextColor = printMode ? '#1f2937' : '#c5cae9';
+
       if (!values.length) {
-        ctx.fillStyle = '#9aa0b8';
+        ctx.fillStyle = axisTextColor;
         ctx.font = '14px Arial';
         ctx.fillText('Sin datos en este período', 24, h / 2);
         return;
@@ -482,12 +589,12 @@
       const plotH = h - pad.t - pad.b;
       const maxVal = Math.max(20, ...values) * 1.15;
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
         const y = pad.t + (plotH * i) / 4;
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-        ctx.fillStyle = '#9aa0b8'; ctx.font = '11px Arial';
+        ctx.fillStyle = axisTextColor; ctx.font = '11px Arial';
         ctx.fillText(Math.round(maxVal * (1 - i / 4)), 6, y + 4);
       }
 
@@ -501,22 +608,24 @@
         const avgY = pad.t + plotH * (1 - avg / maxVal);
         ctx.save();
         ctx.setLineDash([6, 6]);
-        ctx.strokeStyle = refColor;
+        ctx.strokeStyle = printMode ? '#d97706' : refColor;
         ctx.beginPath(); ctx.moveTo(pad.l, avgY); ctx.lineTo(w - pad.r, avgY); ctx.stroke();
         ctx.restore();
       }
 
-      ctx.strokeStyle = strokeColor;
+      const lineClr = (printMode && strokeColor === '#90caf9') ? '#1565c0' : (printMode && strokeColor === '#66bb6a') ? '#2e7d32' : strokeColor;
+
+      ctx.strokeStyle = lineClr;
       ctx.lineWidth = 3;
       ctx.beginPath();
       pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
       ctx.stroke();
 
       pts.forEach((p, i) => {
-        ctx.fillStyle = strokeColor;
+        ctx.fillStyle = lineClr;
         ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
         if (i === 0 || i === pts.length - 1 || i % Math.ceil(pts.length / 5) === 0) {
-          ctx.fillStyle = '#c5cae9'; ctx.font = '11px Arial';
+          ctx.fillStyle = labelTextColor; ctx.font = '11px Arial';
           ctx.fillText(labels[i], p.x - 16, h - 10);
         }
       });
@@ -531,11 +640,22 @@
         const intercept = (sumY - slope * sumX) / n;
         const y0 = pad.t + plotH * (1 - intercept / maxVal);
         const y1 = pad.t + plotH * (1 - (intercept + slope * (n - 1)) / maxVal);
-        ctx.strokeStyle = refColor;
+        ctx.strokeStyle = printMode ? '#2e7d32' : refColor;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(pts[0].x, y0); ctx.lineTo(pts[n - 1].x, y1); ctx.stroke();
       }
     }
+
+    function renderChartsForPrint(isPrint) {
+      const now = new Date();
+      const cutoff = new Date(now.getTime() - 30 * 86400000);
+      const monthRows = rows.filter(r => r._date >= cutoff);
+      drawLineChart('monthChart', monthRows.map(r => r._ppm), monthRows.map(r => r._dayKey.slice(5)), '#66bb6a', '#ffd54f', false, isPrint);
+      drawLineChart('historyChart', rows.map(r => r._ppm), rows.map(r => r._dayKey.slice(5)), '#90caf9', '#66bb6a', true, isPrint);
+    }
+
+    window.addEventListener('beforeprint', () => renderChartsForPrint(true));
+    window.addEventListener('afterprint', () => renderChartsForPrint(false));
 
     function renderCalendar(now) {
       const counts = {};
@@ -641,6 +761,10 @@
       kidMode = !kidMode;
       document.getElementById('app').classList.toggle('kid-hide', kidMode);
       e.target.textContent = kidMode ? 'Modo: Juli' : 'Modo: Adulto';
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
     });
 
     document.getElementById('loadDemoBtn').addEventListener('click', () => {
