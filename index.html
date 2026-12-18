@@ -20,16 +20,17 @@
     #setup {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       width: 80%;
       max-width: 600px;
       z-index: 2;
     }
     #setup h2 {
-      margin: 0 0 4px 0;
+      margin: 0 0 2px 0;
     }
     #last-count-box,
-    #option-box {
+    #option-box,
+    #csv-setup-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -37,28 +38,40 @@
       background-color: #363642;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 15px;
+      padding: 9px 14px;
+      font-size: 14.5px;
       color: #e4e4ec;
     }
-    #last-count-value {
+    .box-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    #last-count-value,
+    #csv-history-count {
       font-weight: bold;
       color: #81c784;
     }
-    #resetCountBtn,
-    #togglePauseBtn {
-      padding: 6px 12px;
-      font-size: 13px;
+    .mini-btn {
+      padding: 6px 11px;
+      font-size: 12.5px;
       background-color: transparent;
       color: #c7c7d4;
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
     }
-    #resetCountBtn:hover,
-    #togglePauseBtn:hover {
+    .mini-btn:hover {
       background-color: rgba(255, 255, 255, 0.08);
       color: #ffffff;
+    }
+    .mini-btn.active {
+      background-color: rgba(129, 199, 132, 0.18);
+      border-color: rgba(129, 199, 132, 0.65);
+      color: #a5d6a7;
+      font-weight: bold;
     }
     #togglePauseBtn.active {
       background-color: rgba(255, 213, 79, 0.16);
@@ -67,9 +80,9 @@
       font-weight: bold;
     }
     textarea {
-      height: 165px;
+      height: 150px;
       font-size: 17px;
-      padding: 14px;
+      padding: 13px;
       border-radius: 8px;
       border: none;
       background-color: #ffffff;
@@ -77,7 +90,7 @@
       resize: vertical;
     }
     button.primary-btn {
-      padding: 14px;
+      padding: 13px;
       font-size: 19px;
       font-weight: bold;
       cursor: pointer;
@@ -93,20 +106,20 @@
       background-color: #32323d;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 13.5px;
+      padding: 9px 14px;
+      font-size: 13px;
       color: #d6d6e2;
     }
     #shortcuts-title {
       font-weight: bold;
       color: #a5d6a7;
-      margin-bottom: 6px;
-      font-size: 14px;
+      margin-bottom: 5px;
+      font-size: 13.5px;
     }
     #shortcuts-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 14px;
+      gap: 5px 14px;
     }
     .shortcut-item {
       display: flex;
@@ -190,7 +203,37 @@
       color: #ffd54f;
       font-weight: bold;
       margin-top: -18px;
-      margin-bottom: 24px;
+      margin-bottom: 14px;
+    }
+    #finish-actions {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      z-index: 4;
+    }
+    .finish-btn {
+      padding: 10px 16px;
+      font-size: 14.5px;
+      font-weight: bold;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: rgba(34, 34, 42, 0.85);
+      color: #f3f4f6;
+      cursor: pointer;
+    }
+    .finish-btn:hover {
+      background-color: rgba(58, 58, 72, 0.95);
+    }
+    .finish-btn.csv-btn {
+      border-color: rgba(129, 199, 132, 0.65);
+      color: #a5d6a7;
+    }
+    #finish-status {
+      font-size: 13px;
+      color: #a5d6a7;
+      min-height: 18px;
+      margin-bottom: 10px;
     }
     #adult-metrics {
       display: none;
@@ -277,13 +320,13 @@
       font-size: 7.5vw;
       color: #81c784;
       text-shadow: 0 4px 20px rgba(129, 199, 132, 0.35);
-      margin: 8px 0 24px 0;
+      margin: 8px 0 18px 0;
       background-color: transparent;
       border-color: transparent;
     }
     #cue-badge {
       min-height: 30px;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
       font-size: 18px;
       font-weight: bold;
       color: #ffd54f;
@@ -302,12 +345,24 @@
 
     <div id="last-count-box">
       <span id="last-count-text">Último texto leído: <span id="last-count-value">todavía sin registro</span></span>
-      <button id="resetCountBtn" type="button">Reiniciar</button>
+      <button id="resetCountBtn" class="mini-btn" type="button">Reiniciar</button>
     </div>
 
     <div id="option-box">
       <span>Aviso de pausa en puntos y comas (etapa posterior)</span>
-      <button id="togglePauseBtn" type="button">Desactivado</button>
+      <button id="togglePauseBtn" class="mini-btn" type="button">Desactivado</button>
+    </div>
+
+    <div id="csv-setup-box">
+      <span>
+        Guardar en CSV (historial Julieta): <strong id="csv-history-count">0 lecturas</strong>
+      </span>
+      <div class="box-actions">
+        <button id="toggleCsvBtn" class="mini-btn active" type="button">Activado</button>
+        <button id="downloadCsvSetupBtn" class="mini-btn" type="button">Descargar CSV</button>
+        <button id="importCsvBtn" class="mini-btn" type="button">Importar</button>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" style="display:none">
+      </div>
     </div>
 
     <textarea id="inputText" placeholder="Escribí o pegá acá el cuento o las palabras..."></textarea>
@@ -316,7 +371,7 @@
     <div id="shortcuts-box">
       <div id="shortcuts-title">Atajos durante la lectura</div>
       <div id="shortcuts-grid">
-        <div class="shortcut-item"><kbd>Espacio</kbd> / <kbd>→</kbd> <span>Siguiente palabra</span></div>
+        <div class="shortcut-item"><kbd>Espacio</kbd> / <kbd>→</kbd> <span>Siguiente (o cambiar animalito)</span></div>
         <div class="shortcut-item"><kbd>←</kbd> <span>Retroceder palabra</span></div>
         <div class="shortcut-item"><kbd>Enter</kbd> <span>Separar en sílabas</span></div>
         <div class="shortcut-item"><kbd>↑</kbd> / <kbd>↓</kbd> <span>Agrandar / achicar palabra</span></div>
@@ -331,6 +386,12 @@
     <div id="word"></div>
     <div id="cue-badge"></div>
     <div id="celebration-sub"></div>
+
+    <div id="finish-actions">
+      <button id="nextPetBtn" class="finish-btn" type="button">Otro animalito (Espacio)</button>
+      <button id="downloadCsvFinishBtn" class="finish-btn csv-btn" type="button">Descargar CSV</button>
+    </div>
+    <div id="finish-status"></div>
 
     <div id="bottom-hud">
       <div id="info">Espacio / Flecha derecha: siguiente | Flecha izquierda: retroceder | Enter: sílabas | Flecha arriba/abajo: tamaño | Esc: cambiar texto</div>
@@ -350,18 +411,23 @@
     const MAX_FONT_SIZE_VW = 32;
     const STORAGE_KEY = 'lectura_juli_ultima_cantidad_palabras';
     const PAUSE_SETTING_KEY = 'lectura_juli_pausa_puntuacion_activa';
+    const CSV_ENABLED_KEY = 'lectura_juli_guardar_csv_activo';
+    const CSV_HISTORY_KEY = 'lectura_juli_historial_csv_v1';
 
     let words = [];
     let index = 0;
     let currentFontSizeVw = BASE_FONT_SIZE_VW;
     let syllableModeActive = false;
     let pauseCueEnabled = false;
+    let saveCsvEnabled = true;
 
     // --- Métricas de tiempo ---
     let readingStartMs = null;
     let currentWordStartMs = null;
     let wordDurationsMs = [];
     let syllableUsedIndices = new Set();
+    let currentSessionSaved = false;
+    let lastComputedStats = null;
 
     // --- Sorteo de animalitos ---
     let selectedPetName = '';
@@ -523,11 +589,18 @@
     const startBtn = document.getElementById('startBtn');
     const resetCountBtn = document.getElementById('resetCountBtn');
     const togglePauseBtn = document.getElementById('togglePauseBtn');
+    const toggleCsvBtn = document.getElementById('toggleCsvBtn');
+    const downloadCsvSetupBtn = document.getElementById('downloadCsvSetupBtn');
+    const downloadCsvFinishBtn = document.getElementById('downloadCsvFinishBtn');
+    const importCsvBtn = document.getElementById('importCsvBtn');
+    const csvFileInput = document.getElementById('csvFileInput');
+    const nextPetBtn = document.getElementById('nextPetBtn');
+    const finishActionsEl = document.getElementById('finish-actions');
+    const finishStatusEl = document.getElementById('finish-status');
+    const csvHistoryCountEl = document.getElementById('csv-history-count');
     const lastCountValueEl = document.getElementById('last-count-value');
     const wordEl = document.getElementById('word');
     const cueBadgeEl = document.getElementById('cue-badge');
-    const progressFillEl = document.getElementById('progress-fill');
-    const progressTextEl = document.getElementById('progress-text');
     const petEl = document.getElementById('celebration-pet');
     const subEl = document.getElementById('celebration-sub');
     const adultMetricsEl = document.getElementById('adult-metrics');
@@ -598,28 +671,145 @@
       animFrameId = requestAnimationFrame(animateFireworks);
     }
 
-    function pickRandomPet() {
-      let idx = Math.floor(Math.random() * CELEBRATION_PETS.length);
-      if (CELEBRATION_PETS.length > 1 && idx === lastPetIndex) {
-        idx = (idx + 1 + Math.floor(Math.random() * (CELEBRATION_PETS.length - 1))) % CELEBRATION_PETS.length;
+    // --- Historial CSV en localStorage ---
+    function loadCsvHistory() {
+      try {
+        const raw = localStorage.getItem(CSV_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
       }
-      lastPetIndex = idx;
-      const chosen = CELEBRATION_PETS[idx];
-      petEl.innerHTML = chosen.svg;
-      selectedPetName = chosen.name;
     }
 
-    function formatDuration(ms) {
-      const totalSeconds = ms / 1000;
-      if (totalSeconds < 60) {
-        return totalSeconds.toFixed(1).replace('.', ',') + ' s';
-      }
-      const mins = Math.floor(totalSeconds / 60);
-      const secs = Math.round(totalSeconds % 60);
-      return mins + 'm ' + secs + 's';
+    function saveCsvHistory(rows) {
+      try {
+        localStorage.setItem(CSV_HISTORY_KEY, JSON.stringify(rows));
+      } catch (e) {}
+      renderCsvHistoryCount();
     }
 
-    function renderAdultMetrics() {
+    function renderCsvHistoryCount() {
+      const rows = loadCsvHistory();
+      csvHistoryCountEl.textContent = rows.length + (rows.length === 1 ? ' lectura' : ' lecturas');
+    }
+
+    function escapeCsvCell(value) {
+      const str = String(value ?? '');
+      if (/[",\n\r]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    function buildCsvContent(rows) {
+      const headers = [
+        'fecha_hora',
+        'palabras',
+        'tiempo_total_s',
+        'promedio_palabra_s',
+        'mayor_demora_s',
+        'palabra_mas_lenta',
+        'ppm',
+        'palabras_con_silabas',
+        'animalito'
+      ];
+      const lines = [headers.join(',')];
+      rows.forEach((r) => {
+        lines.push(headers.map((h) => escapeCsvCell(r[h])).join(','));
+      });
+      return lines.join('\n');
+    }
+
+    function downloadCsv() {
+      const rows = loadCsvHistory();
+      if (rows.length === 0) {
+        finishStatusEl.textContent = 'Todavía no hay lecturas guardadas en el CSV.';
+        return;
+      }
+      const csvText = buildCsvContent(rows);
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = 'evolucion_julieta_' + today + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      finishStatusEl.textContent = 'CSV descargado (' + rows.length + ' lecturas).';
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            current += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function handleCsvImport(file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const text = String(e.target.result || '').trim();
+        if (!text) return;
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) return;
+        const headers = parseCsvLine(lines[0]).map((h) => h.trim());
+        const imported = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          const row = {};
+          headers.forEach((h, idx) => {
+            row[h] = cols[idx] ?? '';
+          });
+          if (row.fecha_hora || row.palabras) {
+            imported.push(row);
+          }
+        }
+        if (imported.length > 0) {
+          const existing = loadCsvHistory();
+          const merged = existing.concat(imported);
+          saveCsvHistory(merged);
+          alert('Se importaron ' + imported.length + ' lecturas al historial.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function formatLocalDateTime(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return (
+        date.getFullYear() + '-' +
+        pad(date.getMonth() + 1) + '-' +
+        pad(date.getDate()) + ' ' +
+        pad(date.getHours()) + ':' +
+        pad(date.getMinutes())
+      );
+    }
+
+    function computeSessionStats() {
       const now = performance.now();
       const totalMs = readingStartMs !== null ? Math.max(0, now - readingStartMs) : 0;
 
@@ -639,70 +829,47 @@
       const minutes = totalMs / 60000;
       const ppm = minutes > 0.02 ? Math.round(words.length / minutes) : 0;
       const cleanSlowest = slowestWord ? slowestWord.replace(/[.,;:!?…"'»”)\]]+$/g, '') : '';
-      const slowestText = slowestWord
-        ? formatDuration(maxMs) + ' ("' + cleanSlowest + '")'
-        : '—';
 
-      adultMetricsEl.innerHTML =
-        'Tiempo total: ' + formatDuration(totalMs) + '<br>' +
-        'Promedio / palabra: ' + (wordDurationsMs.length > 0 ? formatDuration(avgMs) : '—') + '<br>' +
-        'Mayor demora: ' + slowestText + '<br>' +
-        'Ritmo: ' + (ppm > 0 ? ppm + ' pal/min' : '—') + ' • Sílabas: ' + syllableUsedIndices.size;
-
-      adultMetricsEl.style.display = 'block';
+      return {
+        totalMs,
+        avgMs,
+        maxMs,
+        slowestWord,
+        cleanSlowest,
+        ppm,
+        syllablesCount: syllableUsedIndices.size
+      };
     }
 
-    function startCelebration() {
-      if (!selectedPetName) {
-        pickRandomPet();
+    function recordSessionToCsvIfEnabled() {
+      if (currentSessionSaved || !lastComputedStats) return;
+      currentSessionSaved = true;
+
+      if (!saveCsvEnabled) {
+        finishStatusEl.textContent = 'Guardado en CSV desactivado para esta lectura.';
+        return;
       }
-      petEl.style.display = 'flex';
-      subEl.style.display = 'block';
-      subEl.textContent =
-        '¡Leíste ' +
-        words.length +
-        (words.length === 1 ? ' palabra' : ' palabras') +
-        '! Hoy vino a festejar ' +
-        selectedPetName +
-        ' ¡Genia total!';
-      wordEl.classList.add('finished-title');
-      wordEl.style.fontSize = '';
-      renderAdultMetrics();
 
-      if (fireworksActive) return;
-      fireworksActive = true;
-      particles = [];
-      resizeCanvas();
-      canvas.style.display = 'block';
+      const st = lastComputedStats;
+      const row = {
+        fecha_hora: formatLocalDateTime(new Date()),
+        palabras: words.length,
+        tiempo_total_s: (st.totalMs / 1000).toFixed(1),
+        promedio_palabra_s: wordDurationsMs.length > 0 ? (st.avgMs / 1000).toFixed(2) : '',
+        mayor_demora_s: wordDurationsMs.length > 0 ? (st.maxMs / 1000).toFixed(2) : '',
+        palabra_mas_lenta: st.cleanSlowest,
+        ppm: st.ppm,
+        palabras_con_silabas: st.syllablesCount,
+        animalito: selectedPetName
+      };
 
-      spawnBurst();
-      setTimeout(spawnBurst, 260);
-      launchTimer = setInterval(spawnBurst, 650);
-      animateFireworks();
+      const rows = loadCsvHistory();
+      rows.push(row);
+      saveCsvHistory(rows);
+      finishStatusEl.textContent = 'Guardada en el historial CSV (' + rows.length + ' en total).';
     }
 
-    function stopCelebration() {
-      petEl.style.display = 'none';
-      subEl.style.display = 'none';
-      adultMetricsEl.style.display = 'none';
-      wordEl.classList.remove('finished-title');
-      selectedPetName = '';
-
-      fireworksActive = false;
-      if (launchTimer) {
-        clearInterval(launchTimer);
-        launchTimer = null;
-      }
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-      }
-      particles = [];
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      canvas.style.display = 'none';
-    }
-
-    // --- Ajuste de pausa en puntuación ---
+    // --- Ajustes iniciales ---
     function renderPauseSetting() {
       togglePauseBtn.textContent = pauseCueEnabled ? 'Activado' : 'Desactivado';
       togglePauseBtn.classList.toggle('active', pauseCueEnabled);
@@ -723,6 +890,132 @@
         localStorage.setItem(PAUSE_SETTING_KEY, String(pauseCueEnabled));
       } catch (e) {}
       renderPauseSetting();
+    }
+
+    function renderCsvSetting() {
+      toggleCsvBtn.textContent = saveCsvEnabled ? 'Activado' : 'Desactivado';
+      toggleCsvBtn.classList.toggle('active', saveCsvEnabled);
+    }
+
+    function loadCsvSetting() {
+      try {
+        const stored = localStorage.getItem(CSV_ENABLED_KEY);
+        saveCsvEnabled = stored === null ? true : stored === 'true';
+      } catch (e) {
+        saveCsvEnabled = true;
+      }
+      renderCsvSetting();
+    }
+
+    function toggleCsvSetting() {
+      saveCsvEnabled = !saveCsvEnabled;
+      try {
+        localStorage.setItem(CSV_ENABLED_KEY, String(saveCsvEnabled));
+      } catch (e) {}
+      renderCsvSetting();
+    }
+
+    // --- Animalitos ---
+    function pickRandomPet() {
+      let idx = Math.floor(Math.random() * CELEBRATION_PETS.length);
+      if (CELEBRATION_PETS.length > 1 && idx === lastPetIndex) {
+        idx = (idx + 1 + Math.floor(Math.random() * (CELEBRATION_PETS.length - 1))) % CELEBRATION_PETS.length;
+      }
+      lastPetIndex = idx;
+      const chosen = CELEBRATION_PETS[idx];
+      petEl.innerHTML = chosen.svg;
+      selectedPetName = chosen.name;
+    }
+
+    function updateCelebrationSubtext() {
+      subEl.textContent =
+        '¡Leíste ' +
+        words.length +
+        (words.length === 1 ? ' palabra' : ' palabras') +
+        '! Hoy vino a festejar ' +
+        selectedPetName +
+        ' ¡Genia total!';
+    }
+
+    function switchPetOnFinish() {
+      if (index < words.length) return;
+      pickRandomPet();
+      updateCelebrationSubtext();
+      spawnBurst();
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = ms / 1000;
+      if (totalSeconds < 60) {
+        return totalSeconds.toFixed(1).replace('.', ',') + ' s';
+      }
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.round(totalSeconds % 60);
+      return mins + 'm ' + secs + 's';
+    }
+
+    function renderAdultMetrics(st) {
+      const slowestText = st.slowestWord
+        ? formatDuration(st.maxMs) + ' ("' + st.cleanSlowest + '")'
+        : '—';
+
+      adultMetricsEl.innerHTML =
+        'Tiempo total: ' + formatDuration(st.totalMs) + '<br>' +
+        'Promedio / palabra: ' + (wordDurationsMs.length > 0 ? formatDuration(st.avgMs) : '—') + '<br>' +
+        'Mayor demora: ' + slowestText + '<br>' +
+        'Ritmo: ' + (st.ppm > 0 ? st.ppm + ' pal/min' : '—') + ' • Sílabas: ' + st.syllablesCount;
+
+      adultMetricsEl.style.display = 'block';
+    }
+
+    function startCelebration() {
+      if (!selectedPetName) {
+        pickRandomPet();
+      }
+      lastComputedStats = computeSessionStats();
+
+      petEl.style.display = 'flex';
+      subEl.style.display = 'block';
+      finishActionsEl.style.display = 'flex';
+      updateCelebrationSubtext();
+      wordEl.classList.add('finished-title');
+      wordEl.style.fontSize = '';
+      renderAdultMetrics(lastComputedStats);
+      recordSessionToCsvIfEnabled();
+
+      if (fireworksActive) return;
+      fireworksActive = true;
+      particles = [];
+      resizeCanvas();
+      canvas.style.display = 'block';
+
+      spawnBurst();
+      setTimeout(spawnBurst, 260);
+      launchTimer = setInterval(spawnBurst, 650);
+      animateFireworks();
+    }
+
+    function stopCelebration() {
+      petEl.style.display = 'none';
+      subEl.style.display = 'none';
+      finishActionsEl.style.display = 'none';
+      finishStatusEl.textContent = '';
+      adultMetricsEl.style.display = 'none';
+      wordEl.classList.remove('finished-title');
+      selectedPetName = '';
+
+      fireworksActive = false;
+      if (launchTimer) {
+        clearInterval(launchTimer);
+        launchTimer = null;
+      }
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      particles = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = 'none';
     }
 
     // --- Puntuación, inicio de oración y silabeo en español ---
@@ -935,6 +1228,8 @@
       syllableModeActive = false;
       wordDurationsMs = [];
       syllableUsedIndices.clear();
+      currentSessionSaved = false;
+      lastComputedStats = null;
       readingStartMs = performance.now();
       currentWordStartMs = readingStartMs;
 
@@ -1018,6 +1313,22 @@
 
     startBtn.addEventListener('click', startReading);
     togglePauseBtn.addEventListener('click', togglePauseSetting);
+    toggleCsvBtn.addEventListener('click', toggleCsvSetting);
+    downloadCsvSetupBtn.addEventListener('click', downloadCsv);
+    downloadCsvFinishBtn.addEventListener('click', downloadCsv);
+    nextPetBtn.addEventListener('click', switchPetOnFinish);
+
+    importCsvBtn.addEventListener('click', function () {
+      csvFileInput.click();
+    });
+
+    csvFileInput.addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        handleCsvImport(file);
+        csvFileInput.value = '';
+      }
+    });
 
     resetCountBtn.addEventListener('click', function () {
       try {
@@ -1028,6 +1339,24 @@
 
     document.addEventListener('keydown', function (e) {
       if (readerEl.style.display !== 'flex') return;
+
+      if (index >= words.length) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          switchPetOnFinish();
+        } else if (e.code === 'Escape') {
+          stopCelebration();
+          readingStartMs = null;
+          currentWordStartMs = null;
+          readerEl.style.display = 'none';
+          setupEl.style.display = 'flex';
+          renderSavedWordCount();
+          renderPauseSetting();
+          renderCsvSetting();
+          renderCsvHistoryCount();
+        }
+        return;
+      }
 
       if (e.code === 'Space' || e.code === 'ArrowRight') {
         e.preventDefault();
@@ -1040,13 +1369,13 @@
         toggleSyllables();
       } else if (e.code === 'ArrowUp') {
         e.preventDefault();
-        if (index < words.length && currentFontSizeVw < MAX_FONT_SIZE_VW) {
+        if (currentFontSizeVw < MAX_FONT_SIZE_VW) {
           currentFontSizeVw = Math.min(MAX_FONT_SIZE_VW, currentFontSizeVw + ZOOM_STEP_VW);
           applyWordSize();
         }
       } else if (e.code === 'ArrowDown') {
         e.preventDefault();
-        if (index < words.length && currentFontSizeVw > MIN_FONT_SIZE_VW) {
+        if (currentFontSizeVw > MIN_FONT_SIZE_VW) {
           currentFontSizeVw = Math.max(MIN_FONT_SIZE_VW, currentFontSizeVw - ZOOM_STEP_VW);
           applyWordSize();
         }
@@ -1058,11 +1387,15 @@
         setupEl.style.display = 'flex';
         renderSavedWordCount();
         renderPauseSetting();
+        renderCsvSetting();
+        renderCsvHistoryCount();
       }
     });
 
     loadPauseSetting();
+    loadCsvSetting();
     renderSavedWordCount();
+    renderCsvHistoryCount();
   </script>
 </body>
 </html>
