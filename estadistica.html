@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evolución de Lectura — Julieta</title>
+  <style>
+    :root {
+      --bg: #24242d;
+      --panel: #2f2f3b;
+      --panel-2: #383847;
+      --text: #f3f4f8;
+      --muted: #b6b8c8;
+      --accent: #66bb6a;
+      --accent-soft: rgba(102, 187, 106, 0.16);
+      --blue: #90caf9;
+      --gold: #ffd54f;
+      --red: #ef5350;
+      --red-soft: rgba(239, 83, 80, 0.22);
+      --border: rgba(255, 255, 255, 0.11);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button, .file-label {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover, .file-label:hover {
+      background: #454557;
+    }
+    button.primary {
+      background: #2e7d32;
+      border-color: #4caf50;
+    }
+    button.primary:hover {
+      background: #388e3c;
+    }
+    .dropzone {
+      border: 2px dashed rgba(144, 202, 249, 0.38);
+      background: rgba(144, 202, 249, 0.06);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .dropzone.dragover {
+      border-color: var(--gold);
+      background: rgba(255, 213, 79, 0.12);
+      color: var(--text);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi .value {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    .kpi .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pet-mini {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    canvas.chart {
+      width: 100%;
+      height: 250px;
+      display: block;
+      background: #25252f;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cal-day {
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .cal-day.none {
+      background: var(--red-soft);
+      border-color: rgba(239, 83, 80, 0.55);
+      color: #ffcdd2;
+    }
+    .cal-day.one {
+      background: var(--accent-soft);
+      border-color: rgba(102, 187, 106, 0.55);
+      color: #c8e6c9;
+    }
+    .cal-day.multi {
+      background: rgba(255, 213, 79, 0.18);
+      border-color: rgba(255, 213, 79, 0.72);
+      color: #fff3c4;
+    }
+    .cal-date { font-size: 12px; font-weight: bold; }
+    .cal-badge { font-size: 11px; opacity: 0.95; }
+    .cal-msg {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--gold);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--blue); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(144, 202, 249, 0.16);
+      color: var(--blue);
+      font-weight: bold;
+    }
+    .kid-hide .adult-only { display: none; }
+    .practice-box {
+      margin-top: 12px;
+      background: #23232c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      color: #e2e8f0;
+      display: none;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div>
+        <h1>
+          <span id="headerPet" class="pet-mini"></span>
+          Tablero de evolución — Julieta
+        </h1>
+        <p class="subtitle">Ritmo, constancia diaria y palabras para practicar sin presión</p>
+      </div>
+      <div class="controls">
+        <label class="file-label" for="csvInput">Subir CSV</label>
+        <input id="csvInput" type="file" accept=".csv,text/csv" style="display:none">
+        <button id="loadDemoBtn" type="button">Cargar ejemplo</button>
+        <button id="modeToggleBtn" type="button">Modo: Adulto</button>
+      </div>
+    </header>
+
+    <div class="dropzone" id="dropzone">
+      <span>Arrastrá acá el archivo <strong>evolucion_julieta_*.csv</strong> descargado del lector (o si lo subís a <code>./datos/evolucion.csv</code> se intenta cargar solo).</span>
+      <span id="statusText">Sin archivo cargado</span>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">Lecturas registradas</div>
+        <div class="value" id="kpiSessions">0</div>
+        <div class="hint" id="kpiWords">0 palabras totales</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Ritmo promedio</div>
+        <div class="value" id="kpiPpm" style="color:var(--blue)">—</div>
+        <div class="hint" id="kpiDelta">Último mes vs inicio</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Racha actual</div>
+        <div class="value" id="kpiStreak" style="color:var(--gold)">0 días</div>
+        <div class="hint" id="kpiActiveDays">Días activos últimos 30d</div>
+      </div>
+      <div class="kpi adult-only">
+        <div class="label">Promedio por palabra</div>
+        <div class="value" id="kpiAvg">—</div>
+        <div class="hint" id="kpiSyllables">Uso de sílabas acumulado</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Últimos 30 días — Ritmo (pal/min)</h2>
+          <span id="petMonth" class="pet-mini"></span>
+        </div>
+        <canvas id="monthChart" class="chart" width="520" height="250"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#66bb6a"></i>Ritmo por lectura</span>
+          <span><i class="dot" style="background:#ffd54f"></i>Promedio del mes</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Histórico completo — Evolución</h2>
+          <span id="petHistory" class="pet-mini"></span>
+        </div>
+        <canvas id="historyChart" class="chart" width="520" height="250"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#90caf9"></i>Cada sesión</span>
+          <span><i class="dot" style="background:#66bb6a"></i>Tendencia</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Constancia de los últimos 30 días</h2>
+        <span id="petCalendar" class="pet-mini"></span>
+      </div>
+      <div class="legend" style="margin-top:0;margin-bottom:8px;">
+        <span><i class="dot" style="background:#66bb6a"></i>1 lectura</span>
+        <span><i class="dot" style="background:#ffd54f"></i>2+ lecturas en el día</span>
+        <span><i class="dot" style="background:#ef5350"></i>Sin actividad (día pendiente)</span>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+      <div id="calendarMessage" class="cal-msg"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Top 10 palabras con mayor demora</h2>
+        <div class="controls">
+          <button id="copyPracticeBtn" class="primary" type="button">Copiar lista para practicar</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Palabra</th>
+            <th>Veces más lenta</th>
+            <th>Peor demora</th>
+            <th class="adult-only">Promedio demora</th>
+          </tr>
+        </thead>
+        <tbody id="topSlowBody">
+          <tr><td colspan="5" style="color:var(--muted)">Cargá un CSV para ver el ranking.</td></tr>
+        </tbody>
+      </table>
+      <div id="practiceBox" class="practice-box">
+        <span id="practiceText"></span>
+        <span style="color:var(--accent);font-size:12.5px;">Lista lista para pegar en el lector</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PET_SVGS = {
+      cat: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#ffb74d" stroke="#e68a00" stroke-width="3"/><polygon points="24,42 20,14 44,30" fill="#ffb74d" stroke="#e68a00" stroke-width="3"/><polygon points="76,42 80,14 56,30" fill="#ffb74d" stroke="#e68a00" stroke-width="3"/><path d="M32 54 Q38 46 44 54" fill="none" stroke="#3e2723" stroke-width="3.5" stroke-linecap="round"/><path d="M56 54 Q62 46 68 54" fill="none" stroke="#3e2723" stroke-width="3.5" stroke-linecap="round"/><polygon points="46,61 54,61 50,66" fill="#ff6f61"/></svg>`,
+      fox: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#ef6c00" stroke="#9a3412" stroke-width="3"/><polygon points="22,42 18,12 45,30" fill="#ef6c00" stroke="#9a3412" stroke-width="3"/><polygon points="78,42 82,12 55,30" fill="#ef6c00" stroke="#9a3412" stroke-width="3"/><path d="M22 60 Q50 86 78 60 Q70 86 50 88 Q30 86 22 60 Z" fill="#fff8f0"/><circle cx="38" cy="53" r="3.5" fill="#3e2723"/><circle cx="62" cy="53" r="3.5" fill="#3e2723"/><circle cx="50" cy="70" r="4" fill="#3e2723"/></svg>`,
+      owl: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="32" ry="36" fill="#9575cd" stroke="#4527a0" stroke-width="3"/><circle cx="37" cy="46" r="11" fill="#fff" stroke="#4527a0" stroke-width="2.5"/><circle cx="63" cy="46" r="11" fill="#fff" stroke="#452723" stroke-width="2.5"/><circle cx="37" cy="46" r="4.5" fill="#311b92"/><circle cx="63" cy="46" r="4.5" fill="#311b92"/><polygon points="45,54 55,54 50,63" fill="#ffb300"/></svg>`,
+      panda: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="32" fill="#f9fafb" stroke="#1f2937" stroke-width="3"/><circle cx="26" cy="28" r="11" fill="#374151"/><circle cx="74" cy="28" r="11" fill="#374151"/><ellipse cx="38" cy="53" rx="8" ry="10" fill="#374151"/><ellipse cx="62" cy="53" rx="8" ry="10" fill="#374151"/><circle cx="50" cy="65" r="4.5" fill="#1f2937"/></svg>`
+    };
+
+    document.getElementById('headerPet').innerHTML = PET_SVGS.cat;
+    document.getElementById('petMonth').innerHTML = PET_SVGS.fox;
+    document.getElementById('petHistory').innerHTML = PET_SVGS.owl;
+    document.getElementById('petCalendar').innerHTML = PET_SVGS.panda;
+
+    let rows = [];
+    let kidMode = false;
+
+    function parseCsv(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const splitLine = (line) => {
+        const out = [];
+        let cur = '', q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (q) {
+            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') q = false;
+            else cur += ch;
+          } else if (ch === '"') q = true;
+          else if (ch === ',') { out.push(cur); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      };
+      const headers = splitLine(lines[0]).map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const cols = splitLine(line);
+        const r = {};
+        headers.forEach((h, i) => r[h] = (cols[i] ?? '').trim());
+        const dt = new Date(r.fecha_hora.replace(' ', 'T'));
+        r._date = isNaN(dt) ? new Date() : dt;
+        r._dayKey = r.fecha_hora.slice(0, 10);
+        r._words = Number(r.palabras) || 0;
+        r._ppm = Number(r.ppm) || 0;
+        r._avg = Number(r.promedio_palabra_s) || 0;
+        r._max = Number(r.mayor_demora_s) || 0;
+        r._syl = Number(r.palabras_con_silabas) || 0;
+        return r;
+      }).sort((a, b) => a._date - b._date);
+    }
+
+    function dayKeyFromDate(d) {
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function renderAll() {
+      const totalSessions = rows.length;
+      const totalWords = rows.reduce((s, r) => s + r._words, 0);
+      const avgPpm = totalSessions ? Math.round(rows.reduce((s, r) => s + r._ppm, 0) / totalSessions) : 0;
+      const avgWord = totalSessions ? (rows.reduce((s, r) => s + r._avg, 0) / totalSessions).toFixed(2) : '—';
+      const totalSyl = rows.reduce((s, r) => s + r._syl, 0);
+
+      document.getElementById('kpiSessions').textContent = totalSessions;
+      document.getElementById('kpiWords').textContent = `${totalWords} palabras totales`;
+      document.getElementById('kpiPpm').textContent = totalSessions ? `${avgPpm} pal/min` : '—';
+      document.getElementById('kpiAvg').textContent = totalSessions ? `${avgWord} s` : '—';
+      document.getElementById('kpiSyllables').textContent = `${totalSyl} palabras con sílabas`;
+
+      const now = new Date();
+      const cutoff = new Date(now.getTime() - 30 * 86400000);
+      const monthRows = rows.filter(r => r._date >= cutoff);
+
+      if (rows.length >= 2) {
+        const diff = rows[rows.length - 1]._ppm - rows[0]._ppm;
+        document.getElementById('kpiDelta').textContent = `${diff >= 0 ? '+' : ''}${diff} pal/min vs inicio`;
+      } else {
+        document.getElementById('kpiDelta').textContent = 'Necesitás 2+ lecturas';
+      }
+
+      drawLineChart('monthChart', monthRows.map(r => r._ppm), monthRows.map(r => r._dayKey.slice(5)), '#66bb6a', '#ffd54f');
+      drawLineChart('historyChart', rows.map(r => r._ppm), rows.map(r => r._dayKey.slice(5)), '#90caf9', '#66bb6a', true);
+      renderCalendar(now);
+      renderTopSlow();
+    }
+
+    function drawLineChart(canvasId, values, labels, strokeColor, refColor, showTrend = false) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!values.length) {
+        ctx.fillStyle = '#9aa0b8';
+        ctx.font = '14px Arial';
+        ctx.fillText('Sin datos en este período', 24, h / 2);
+        return;
+      }
+
+      const pad = { l: 42, r: 18, t: 20, b: 34 };
+      const plotW = w - pad.l - pad.r;
+      const plotH = h - pad.t - pad.b;
+      const maxVal = Math.max(20, ...values) * 1.15;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#9aa0b8'; ctx.font = '11px Arial';
+        ctx.fillText(Math.round(maxVal * (1 - i / 4)), 6, y + 4);
+      }
+
+      const pts = values.map((v, i) => ({
+        x: pad.l + (values.length === 1 ? plotW / 2 : (plotW * i) / (values.length - 1)),
+        y: pad.t + plotH * (1 - v / maxVal)
+      }));
+
+      if (!showTrend && refColor) {
+        const avg = values.reduce((a, b) => a + b, 0) / values.length;
+        const avgY = pad.t + plotH * (1 - avg / maxVal);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = refColor;
+        ctx.beginPath(); ctx.moveTo(pad.l, avgY); ctx.lineTo(w - pad.r, avgY); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.stroke();
+
+      pts.forEach((p, i) => {
+        ctx.fillStyle = strokeColor;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (i === 0 || i === pts.length - 1 || i % Math.ceil(pts.length / 5) === 0) {
+          ctx.fillStyle = '#c5cae9'; ctx.font = '11px Arial';
+          ctx.fillText(labels[i], p.x - 16, h - 10);
+        }
+      });
+
+      if (showTrend && pts.length >= 2) {
+        const n = values.length;
+        const sumX = n * (n - 1) / 2;
+        const sumX2 = n * (n - 1) * (2 * n - 1) / 6;
+        const sumY = values.reduce((a, b) => a + b, 0);
+        const sumXY = values.reduce((s, y, x) => s + x * y, 0);
+        const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX || 1);
+        const intercept = (sumY - slope * sumX) / n;
+        const y0 = pad.t + plotH * (1 - intercept / maxVal);
+        const y1 = pad.t + plotH * (1 - (intercept + slope * (n - 1)) / maxVal);
+        ctx.strokeStyle = refColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pts[0].x, y0); ctx.lineTo(pts[n - 1].x, y1); ctx.stroke();
+      }
+    }
+
+    function renderCalendar(now) {
+      const counts = {};
+      rows.forEach(r => counts[r._dayKey] = (counts[r._dayKey] || 0) + 1);
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      let activeDays = 0;
+      let missingDays = 0;
+
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const key = dayKeyFromDate(d);
+        const c = counts[key] || 0;
+        const div = document.createElement('div');
+        div.className = 'cal-day ' + (c === 0 ? 'none' : c === 1 ? 'one' : 'multi');
+        div.innerHTML = `<div class="cal-date">${key.slice(5)}</div><div class="cal-badge">${c === 0 ? 'Sin leer' : c === 1 ? '1 vez' : `${c} veces`}</div>`;
+        grid.appendChild(div);
+        if (c > 0) activeDays++; else missingDays++;
+      }
+
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        if (counts[dayKeyFromDate(d)]) streak++;
+        else break;
+      }
+
+      document.getElementById('kpiStreak').textContent = `${streak} ${streak === 1 ? 'día' : 'días'}`;
+      document.getElementById('kpiActiveDays').textContent = `${activeDays} de 30 días activos`;
+      const todayKey = dayKeyFromDate(now);
+      document.getElementById('calendarMessage').textContent = counts[todayKey]
+        ? `¡Hoy ya sumaste ${counts[todayKey]} lectura${counts[todayKey] > 1 ? 's' : ''}!`
+        : `Hoy figura en rojo: faltan ${missingDays} días en el mes para completar todos. ¡Hagamos un cuento cortito!`;
+    }
+
+    function renderTopSlow() {
+      const map = {};
+      rows.forEach(r => {
+        if (!r.palabra_mas_lenta) return;
+        const key = r.palabra_mas_lenta.toLowerCase();
+        if (!map[key]) map[key] = { word: r.palabra_mas_lenta, count: 0, max: 0, sum: 0 };
+        map[key].count++;
+        map[key].max = Math.max(map[key].max, r._max);
+        map[key].sum += r._max;
+      });
+
+      const list = Object.values(map).sort((a, b) => b.max - a.max || b.count - a.count).slice(0, 10);
+      const tbody = document.getElementById('topSlowBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">No hay palabras lentas registradas todavía.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((item, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${item.word}</strong></td>
+          <td><span class="pill">${item.count}x</span></td>
+          <td>${item.max.toFixed(2)} s</td>
+          <td class="adult-only">${(item.sum / item.count).toFixed(2)} s</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('practiceText').textContent = list.map(x => x.word).join(' ');
+    }
+
+    function loadCsvText(text, label) {
+      rows = parseCsv(text);
+      document.getElementById('statusText').textContent = `${label} (${rows.length} lecturas)`;
+      renderAll();
+    }
+
+    document.getElementById('csvInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => loadCsvText(ev.target.result, f.name);
+      reader.readAsText(f, 'utf-8');
+    });
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => loadCsvText(ev.target.result, f.name);
+      reader.readAsText(f, 'utf-8');
+    });
+
+    document.getElementById('copyPracticeBtn').addEventListener('click', () => {
+      const txt = document.getElementById('practiceText').textContent;
+      if (!txt) return;
+      document.getElementById('practiceBox').style.display = 'flex';
+      navigator.clipboard?.writeText(txt).catch(() => {});
+    });
+
+    document.getElementById('modeToggleBtn').addEventListener('click', e => {
+      kidMode = !kidMode;
+      document.getElementById('app').classList.toggle('kid-hide', kidMode);
+      e.target.textContent = kidMode ? 'Modo: Juli' : 'Modo: Adulto';
+    });
+
+    document.getElementById('loadDemoBtn').addEventListener('click', () => {
+      const now = new Date();
+      const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} 18:00`;
+      const demo = [
+        'fecha_hora,palabras,tiempo_total_s,promedio_palabra_s,mayor_demora_s,palabra_mas_lenta,ppm,palabras_con_silabas,animalito',
+        `${fmt(new Date(now - 24*86400000))},20,54.0,2.70,6.1,murcielago,22,4,el gatito`,
+        `${fmt(new Date(now - 21*86400000))},24,58.0,2.42,5.4,bicicleta,25,3,el perrito`,
+        `${fmt(new Date(now - 18*86400000))},26,56.0,2.15,4.9,biblioteca,28,2,el zorrito`,
+        `${fmt(new Date(now - 18*86400000))},18,36.0,2.00,4.1,elefante,30,1,el osito panda`,
+        `${fmt(new Date(now - 10*86400000))},30,56.0,1.87,4.5,aventura,32,2,el conejito`,
+        `${fmt(new Date(now - 2*86400000))},34,58.0,1.71,3.9,mariposa,35,1,el buhito`,
+        `${fmt(now)},36,56.0,1.56,3.4,estrella,39,1,el gatito`
+      ].join('\n');
+      loadCsvText(demo, 'Ejemplo demostrativo');
+    });
+
+    fetch('./datos/evolucion.csv')
+      .then(r => r.ok ? r.text() : Promise.reject())
+      .then(t => loadCsvText(t, 'datos/evolucion.csv'))
+      .catch(() => renderAll());
+  </script>
+</body>
+</html>
