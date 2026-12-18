@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Práctica de Lectura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -302,9 +305,10 @@
       font-weight: bold;
     }
     #word {
+      font-family: "Atkinson Hyperlegible", "Comic Sans MS", "Trebuchet MS", Arial, sans-serif;
       font-size: 11vw;
-      font-weight: bold;
-      letter-spacing: 2px;
+      font-weight: 700;
+      letter-spacing: 3px;
       margin: 24px 0 18px 0;
       padding: 12px 28px;
       border-radius: 20px;
@@ -312,13 +316,13 @@
       transition: font-size 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       border: 2px solid transparent;
     }
-    #word .sentence-start {
+    #word .sentence-first-letter {
       color: #66bb6a;
-      text-shadow: 0 0 18px rgba(102, 187, 106, 0.25);
+      text-shadow: 0 0 18px rgba(102, 187, 106, 0.3);
     }
-    #word .period-end {
+    #word .punct-mark {
       color: #ff5252;
-      text-shadow: 0 0 18px rgba(255, 82, 82, 0.3);
+      text-shadow: 0 0 18px rgba(255, 82, 82, 0.35);
     }
     #word.pause-cue {
       background-color: rgba(255, 213, 79, 0.11);
@@ -332,6 +336,7 @@
       border-color: rgba(144, 202, 249, 0.45);
     }
     #word.finished-title {
+      font-family: Arial, sans-serif;
       font-size: 7.5vw;
       color: #81c784;
       text-shadow: 0 4px 20px rgba(129, 199, 132, 0.35);
@@ -394,7 +399,7 @@
         <div class="shortcut-item"><kbd>Espacio</kbd> / <kbd>→</kbd> <span>Siguiente (o cambiar animalito)</span></div>
         <div class="shortcut-item"><kbd>←</kbd> <span>Retroceder palabra</span></div>
         <div class="shortcut-item"><kbd>Enter</kbd> <span>Separar en sílabas</span></div>
-        <div class="shortcut-item"><kbd>↑</kbd> / <kbd>↓</kbd> <span>Agrandar / achicar palabra</span></div>
+        <div class="shortcut-item"><kbd>↑</kbd> / <kbd>↓</kbd> <span>Agrandar / achicar (reset al cambiar)</span></div>
         <div class="shortcut-item"><kbd>Esc</kbd> <span>Volver a cambiar texto</span></div>
       </div>
     </div>
@@ -414,7 +419,7 @@
     <div id="finish-status"></div>
 
     <div id="bottom-hud">
-      <div id="info">Espacio / Flecha derecha: siguiente | Flecha izquierda: retroceder | Enter: sílabas | Flecha arriba/abajo: tamaño | Esc: cambiar texto</div>
+      <div id="info">Espacio / Flecha derecha: siguiente | Flecha izquierda: retroceder | Enter: sílabas | Flecha arriba/abajo: tamaño (reset al cambiar) | Esc: cambiar texto</div>
       <div id="progress-track">
         <div id="progress-fill"></div>
       </div>
@@ -510,6 +515,14 @@
     let fireworksAnimationId = null;
     let nextRocketAt = 0;
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function getCsvHistory() {
       try {
         const raw = localStorage.getItem(CSV_HISTORY_KEY);
@@ -532,7 +545,9 @@
 
     function escapeCsv(val) {
       const s = String(val ?? '');
-      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      return /[",
+
+]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
     function formatDateTime(d = new Date()) {
@@ -618,8 +633,29 @@
       return prefix + syllables.join('·') + suffix;
     }
 
-    function getPetForIndex(idx) {
-      return CELEBRATION_PETS[idx % CELEBRATION_PETS.length];
+    function formatColoredWord(text, isSentenceStart) {
+      const tokenRegex = /([a-zA-ZáéíóúüñÁÉÍÓÚÜÑ·]+)|([^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ·]+)/g;
+      let match;
+      let html = '';
+      let firstLetterColored = false;
+
+      while ((match = tokenRegex.exec(text)) !== null) {
+        const [, letters, punct] = match;
+        if (letters) {
+          if (isSentenceStart && !firstLetterColored) {
+            const firstChar = letters.slice(0, 1);
+            const restChars = letters.slice(1);
+            html += `<span class="sentence-first-letter">${escapeHtml(firstChar)}</span>`;
+            if (restChars) html += escapeHtml(restChars);
+            firstLetterColored = true;
+          } else {
+            html += escapeHtml(letters);
+          }
+        } else if (punct) {
+          html += `<span class="punct-mark">${escapeHtml(punct)}</span>`;
+        }
+      }
+      return html;
     }
 
     function pickNextPet(forceDifferent = false) {
@@ -795,18 +831,7 @@
       else if (pauseCueEnabled && endsWithPause) wordEl.classList.add('pause-cue');
 
       wordEl.style.fontSize = `${currentFontSizeVw}vw`;
-
-      if (syllableModeActive) {
-        wordEl.textContent = displayText;
-      } else {
-        const startCls = startsSentence ? 'sentence-start' : '';
-        const endCls = endsWithPeriod ? 'period-end' : '';
-        if (startCls || endCls) {
-          wordEl.innerHTML = `<span class="${startCls} ${endCls}">${displayText}</span>`;
-        } else {
-          wordEl.textContent = displayText;
-        }
-      }
+      wordEl.innerHTML = formatColoredWord(displayText, startsSentence);
 
       if (syllableModeActive) {
         cueBadgeEl.className = 'syllable-tag';
@@ -926,12 +951,14 @@
         e.preventDefault();
         recordCurrentWordDuration();
         syllableModeActive = false;
+        currentFontSizeVw = BASE_FONT_SIZE_VW;
         index++;
         renderWord();
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
         recordCurrentWordDuration();
         syllableModeActive = false;
+        currentFontSizeVw = BASE_FONT_SIZE_VW;
         index = Math.max(0, index - 1);
         renderWord();
       } else if (e.code === 'Enter') {
