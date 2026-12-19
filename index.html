@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head> 
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Práctica de Lectura</title>
@@ -581,9 +581,7 @@
 
     function escapeCsv(val) {
       const s = String(val ?? '');
-      return /[",
-
-]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
     function formatDateTime(d = new Date()) {
