@@ -1012,8 +1012,9 @@
     });
 
     pauseCueEnabled = localStorage.getItem(PAUSE_SETTING_KEY) === 'true';
-    const savedCsvPref = localStorage.getItem(CSV_ENABLED_KEY);
-    saveCsvEnabled = savedCsvPref === null ? true : savedCsvPref === 'true';
+    // Siempre arrancar con el guardado en CSV activado por defecto al cargar/refrescar la página
+    saveCsvEnabled = true;
+    localStorage.setItem(CSV_ENABLED_KEY, 'true');
     updatePauseToggleUI();
     updateCsvToggleUI();
     loadLastCount();
